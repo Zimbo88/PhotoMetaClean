@@ -4,6 +4,14 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      apple_runner:
+        description: Apple Silicon runner
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
 permissions:
   contents: read
 jobs:
@@ -11,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-22.04, windows-2022, macos-15-intel, macos-26]
+        runner: [ubuntu-22.04, windows-2022, macos-15-intel, "${{ inputs.apple_runner || 'macos-26' }}"]
     runs-on: ${{ matrix.runner }}
     env:
       QT_QPA_PLATFORM: offscreen
@@ -24,8 +32,19 @@ jobs:
           python-version: '3.12'
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl squashfs-tools libegl1 libxcb-cursor0
-      - if: runner.os == 'macOS'
-        run: brew list exiftool || brew install exiftool
+      - name: Use the packaged ExifTool for macOS tests
+        if: runner.os == 'macOS'
+        shell: python
+        run: |
+          import os, sys
+          from pathlib import Path
+          from tempfile import mkdtemp
+          sys.path.insert(0, "packaging")
+          from vendors import exiftool
+          work = Path(mkdtemp(dir=os.environ["RUNNER_TEMP"]))
+          tools = exiftool("Darwin", Path("dist/.cache"), work)
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as paths:
+              print(tools, file=paths)
       - if: runner.os == 'Windows'
         run: choco install exiftool -y
       - if: runner.os == 'macOS'
