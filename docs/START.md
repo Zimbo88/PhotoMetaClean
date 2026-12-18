@@ -1,4 +1,4 @@
-# PhotoMetaClean 0.9.2
+# PhotoMetaClean 0.10.0
 
 ## Deutsch
 
@@ -20,6 +20,8 @@ Ist **Patch** bereits belegt, bekommt die neue Ausgabe einen eigenen Namen, etwa
 
 Für eine Kundenkopie ohne gespeicherte Arbeitsschritte setze vor dem Start das Häkchen **Auch den Bearbeitungsverlauf aus Kopien entfernen**. Die App merkt sich deine Auswahl. Ein Doppelklick auf ein Ergebnis zeigt die Details. [Welche Angaben werden entfernt?](editing-history.md)
 
+Zum Prüfen von Wasserzeichen öffne **Weitere Werkzeuge und Bilddetails → Analyse**, wähle **Bildpunkte auf Wasserzeichen prüfen** und klicke auf **Bilder analysieren**. Die App sucht die Muster von Stable Diffusion v1 und XL im RGB-Hauptbild. Ein fehlender Treffer lässt die Herkunft offen.
+
 Bleibt eine KI-Kennzeichnung nach dem Upload sichtbar, wähle das Bild und klicke auf **KI-Hinweis melden**. Den Kurzbericht kannst du kopieren und im öffentlichen Projektforum einfügen. [Erkennung und Forum](marker.md)
 
 Windows kann einen unbekannten Herausgeber melden. Die Windows-Dateien haben keine Herausgebersignatur. Die Mac-Pakete sind nicht notarisiert. Die SHA-256-Prüfsummen stehen im Downloadbereich. [Apple-Hilfe zum Öffnen von Apps](https://support.apple.com/de-de/102445)
@@ -35,6 +37,8 @@ Drag a folder into the window. Click **Clean copies** to remove recognized AI me
 If **Patch** already exists, the new folder gets its own name, such as **Patch-2**. Before a complete export, the app checks that the drive has room for the source files. If space is low, use **Choose output** to select another drive.
 
 To leave recorded editing steps out of a delivery copy, select **Also remove editing history from copies** before starting. The app remembers your selection. [Supported records](editing-history.md#english)
+
+To check for watermarks, open **More tools and picture details → Analysis**, select **Check pixels for watermarks** and click **Analyze images**. The app searches the primary RGB image for the Stable Diffusion v1 and XL patterns. A missing match leaves the origin open.
 
 If an AI label persists after upload, select the picture and click **Report an AI label**. Copy the preview into a public project discussion. [Detection and forum](marker.md#how-does-photometaclean-recognize-ai-indicators)
 

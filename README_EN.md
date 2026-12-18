@@ -26,7 +26,7 @@ On supported files the JPEG export can also remove a signed record from the copy
 
 ## If a platform still shows an AI label
 
-In the development version, open **More tools and picture details → Analysis** and select **Check pixels for watermarks**. The app searches JPEGs and static RGB PNGs for two published Stable Diffusion patterns. The details also show when a provenance record names a known watermark method such as Adobe TrustMark. Platforms disclose only part of how they identify AI use. A label can still appear after a successful file check. Use **Report an AI label** to preview a short technical report, copy it and share it in the project forum. Include the platform and the exact wording of the label. Keep the picture and full private logs on your computer. [Project forum](https://github.com/Zimbo88/PhotoMetaClean/discussions) · [Platform research](research/14_PLATTFORMKENNZEICHNUNG.md)
+Open **More tools and picture details → Analysis** and select **Check pixels for watermarks**. The app searches JPEGs and static RGB PNGs for two published Stable Diffusion patterns. The details also show when a provenance record names a known watermark method such as Adobe TrustMark. Platforms disclose only part of how they identify AI use. A label can still appear after a successful file check. Use **Report an AI label** to preview a short technical report, copy it and share it in the project forum. Include the platform and the exact wording of the label. Keep the picture and full private logs on your computer. [Project forum](https://github.com/Zimbo88/PhotoMetaClean/discussions) · [Platform research](research/14_PLATTFORMKENNZEICHNUNG.md)
 
 ## Use and contributions
 
