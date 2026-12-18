@@ -155,7 +155,7 @@ def jpeg_blocks(data):
     return blocks
 
 
-def analyze(path: Path) -> dict:
+def analyze(path: Path, *, watermarks=False) -> dict:
     path = Path(path).resolve(strict=True)
 
     info = path.stat()
@@ -173,7 +173,8 @@ def analyze(path: Path) -> dict:
     if data.startswith(b'\xff\xd8'):
         result["blocks"] = jpeg_blocks(data)
     try:
-        with Image.open(io.BytesIO(data) if result["blocks"] else path) as im:
+        use_snapshot = result["blocks"] or (watermarks and data.startswith(b"\x89PNG\r\n\x1a\n"))
+        with Image.open(io.BytesIO(data) if use_snapshot else path) as im:
             result.update(format=im.format, resolution=list(im.size))
             count = getattr(im, "n_frames", 1)
             if count > 512:
@@ -187,12 +188,17 @@ def analyze(path: Path) -> dict:
                 result["frames"].append(dict(size=list(im.size), mode=im.mode,
                     pixels=pixel_digest(im),icc=digest(im.info["icc_profile"]) if im.info.get("icc_profile") else None))
                 if index == 0:
+                    if watermarks:
+                        from .watermarks import inspect_pixels
+                        result["pixel_watermarks"] = inspect_pixels(im)
                     oriented = ImageOps.exif_transpose(im) if im.getexif().get(274, 1) != 1 else im
                     thumb = oriented.convert("L").resize((16,16),Image.Resampling.LANCZOS)
                     del oriented
                     result["fingerprint"] = thumb.tobytes().hex()
             result["pixel_status"] = "decoded"
     except UnidentifiedImageError:
+        if watermarks:
+            result["pixel_watermarks"] = {"state": "unsupported", "matches": []}
         result["pixel_status"] = "metadata only / nur Metadaten"
         result["format"] = next((value for key, value in metadata.items() if key.endswith(":FileType")), path.suffix)
     starts = [b["offset"] for b in result["blocks"] if b["kind"] == "SOI"]

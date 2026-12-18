@@ -65,6 +65,8 @@ def parser():
     findings.add_argument("--lang", choices=("de", "en"), default="en", help="Ausgabesprache / output language")
     for cmd in (scan, findings):
         cmd.add_argument("source", type=Path)
+        cmd.add_argument("--watermarks", action="store_true",
+                         help="Bildpunkte auf SD-v1-/SDXL-Wasserzeichen prüfen / scan pixels for SD v1 and SDXL watermarks")
         cmd.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     patch = sub.add_parser("patch", help="Vollständigen Kundenordner erstellen / create a complete customer folder")
     patch.add_argument("source", type=Path)
@@ -142,7 +144,7 @@ def run(args, stream):
         for row in compare(args.before, args.after, not args.flat):
             write(stream, row)
     elif args.command in ("analyze", "explain"):
-        for path, row in analyses(discover(args.source, not args.flat), args.workers):
+        for path, row in analyses(discover(args.source, not args.flat), args.workers, args.watermarks):
             if args.command == "explain":
                 print(literal(str(path)), explain(row, args.lang).text, "", sep="\n", file=stream, flush=True)
             else:

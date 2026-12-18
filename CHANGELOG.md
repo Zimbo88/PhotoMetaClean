@@ -2,6 +2,9 @@
 
 ## In Entwicklung / Unreleased
 
+- Auf Wunsch sucht die Analyse im RGB-Hauptbild nach den Wasserzeichen von Stable Diffusion v1 und XL. Im Herkunftsbericht erscheinen bekannte, im C2PA-Manifest genannte Wasserzeichen-Verfahren separat.
+- Analysis can check the primary RGB image for Stable Diffusion v1 and XL watermarks. The provenance report separately identifies known watermark methods named in a C2PA manifest.
+
 - Beim automatischen Patchen bleibt die IPTC-Angabe für algorithmische Verbesserungen erhalten. Sie kann gewöhnliches Schärfen oder Entrauschen beschreiben. Die Analyse zeigt sie weiterhin an.
 - Der Ordnerexport liest die komprimierten JPEG-Bilddaten schneller und dekodiert einfache JPEGs bei der Analyse nur einmal. Jeder zusätzliche Bildstrom, etwa eine HDR-Gain-Map, wird einzeln geprüft.
 - Automatic patching keeps the IPTC declaration for algorithmic enhancement, which can describe ordinary sharpening or noise reduction. It remains visible in the analysis.

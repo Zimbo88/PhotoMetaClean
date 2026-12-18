@@ -549,3 +549,18 @@ def test_full_gui_result_cache_stops_delivery(window, tmp_path, monkeypatch):
     assert window.job.stop.is_set() and not window.open_button.isEnabled()
     assert not (folder/"Patch").exists() and (folder/"notes.txt").read_bytes() == b"original"
     assert any("result cache full" in msg for msg in messages)
+
+
+def test_pixel_check_from_analysis_window(window, tmp_path):
+    from test_watermarks import write_pattern
+
+    photo = tmp_path / "test.png"
+    write_pattern(photo, b"StableDiffusionV1")
+    window.more_tools.setChecked(True)
+    window.add([photo])
+    window.watermarks.setChecked(True)
+    window.start_button.click()
+    finish(window)
+    assert window.read_row(0)["data"]["pixel_watermarks"]["matches"] == ["Stable Diffusion v1"]
+    assert "Stable Diffusion v1" in window.table.item(0, 7).text()
+    assert window.counts["flagged"] == 1

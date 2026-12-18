@@ -9,7 +9,7 @@ description = "Offline desktop app for photo provenance, AI-edit metadata and ve
 requires-python = ">=3.11"
 license = "LicenseRef-PhotoMetaClean-NoSale-1.0"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
-dependencies = ["Pillow>=12.2", "pi-heif-decoder==1.7.0.post4", "c2pa-python==0.39.0"]
+dependencies = ["Pillow>=12.2", "pi-heif-decoder==1.7.0.post4", "c2pa-python==0.39.0", "numpy>=1.26"]
 
 [project.optional-dependencies]
 gui = ["PySide6>=6.7,<7"]

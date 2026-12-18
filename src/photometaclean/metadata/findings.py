@@ -1,6 +1,7 @@
 """Read-only presentation of an existing analysis. No file or network access."""
 from .editing import LABELS, STATES, editing_signals
 from .classification import MAIN_SOURCE_FIELD, source_term
+from .watermarks import declared_watermark, pixel_summary
 from .generators import LABELS as GENERATOR_LABELS
 from collections import Counter
 from dataclasses import dataclass
@@ -23,6 +24,7 @@ SOURCE_TYPES = {
 }
 EDIT_ACTIONS = {"c2pa.drawing", "c2pa.edited", "c2pa.placed"}
 ACTION_NAMES = {
+    "c2pa.watermarked": ("Recorded watermarking step", "Wasserzeichen als Arbeitsschritt eingetragen"),
     "c2pa.opened": ("Opened an existing asset", "Vorhandene Datei geöffnet"),
     "c2pa.created": ("Created an asset", "Datei erstellt"),
     "c2pa.drawing": ("Applied a drawing operation", "Zeichenvorgang angewendet"),
@@ -169,6 +171,8 @@ def reported_evidence(analysis, active, t):
     evidence = Counter()
     for assertion in entries(active.get("assertions")):
         label = literal(mapping(assertion).get("label"))
+        if method := declared_watermark(assertion):
+            evidence[t("Manifest names a watermark method", "Manifest nennt ein Wasserzeichen-Verfahren") + " · " + method] += 1
         if label == "com.adobe.app-enforced":
             evidence[t("Adobe records enforced attribution (com.adobe.app-enforced)",
                        "Adobe meldet eine erzwungene Herkunftsangabe (com.adobe.app-enforced)")] += 1
@@ -270,6 +274,10 @@ def explain(analysis, lang="en"):
     if history and not invalid and not analysis.get("error"):
         headline += t(" · Parent history available", " · Vorgeschichte dokumentiert")
     lines = [headline, "", *checks]
+    if pixels := analysis.get("pixel_watermarks"):
+        lines += ["", t("Pixel check · primary image", "Pixelprüfung · Hauptbild"), pixel_summary(pixels, t),
+                  t("The scan checks two public patterns. A match alone cannot establish how the image was made.",
+                    "Die Prüfung sucht zwei öffentliche Muster. Ein Treffer allein belegt die Entstehung des Bildes nicht.")]
     if evidence:
         lines += ["", location + " · " + t("reported actions and assertions", "gemeldete Aktionen und Aussagen")]
         lines.extend(f"  {line}  (×{count})" if count > 1 else f"  {line}" for line, count in evidence.items())

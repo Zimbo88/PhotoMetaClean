@@ -60,10 +60,10 @@ def discover(root, recursive=True, output=None, *, keep_aliases=False, delivery=
                 yield path
 
 
-def analyze_one(path):
+def analyze_one(path, watermarks=False):
     from photometaclean.metadata.analysis import analyze
     try:
-        return analyze(path)
+        return analyze(path, watermarks=watermarks)
     except Exception as exc:
         from photometaclean.metadata.classification import interpret
         return {"path": str(path), "error": str(exc), "classification": interpret({})}
@@ -105,15 +105,15 @@ def scheduled(items, submit, workers, is_large, stopped=lambda: False):
             large_running = False
 
 
-def analyses(paths, workers):
+def analyses(paths, workers, watermarks=False):
     if not 1 <= workers <= 64:
         raise ValueError("Choose 1–64 workers")
     if workers == 1:
         for path in paths:
-            yield path, analyze_one(path)
+            yield path, analyze_one(path, watermarks)
         return
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
-        for path, job in scheduled(paths, lambda p: pool.submit(analyze_one, p), workers, large_file):
+        for path, job in scheduled(paths, lambda p: pool.submit(analyze_one, p, watermarks), workers, large_file):
             yield path, job.result()
 
 

@@ -7,6 +7,7 @@ from .classification import SOURCE_TYPES, source_term
 from .editing import APPLIED, CAMERA_RAW, IPTC, LABELS, SETTINGS, STATES
 from .generators import JSON_FIELDS, SOFTWARE
 from .findings import entries, mapping
+from .watermarks import PIXEL_PATTERNS, declared_watermark, pixel_summary
 
 DISCUSSIONS = "https://github.com/Zimbo88/PhotoMetaClean/discussions"
 PLATFORMS = ("Instagram", "Facebook", "X", "Threads", "TikTok", "LinkedIn", "Pinterest", "YouTube")
@@ -25,6 +26,15 @@ CANDIDATE = re.compile(r"(?:AI[A-Z]|.*(?:Firefly|Denoise|Generative|Generator|In
 def snapshot(analysis):
     fmt = str(analysis.get("format", "")).upper()
     evidence = set()
+    pixels = mapping(analysis.get("pixel_watermarks"))
+    public_pixels = {}
+    if pixels.get("state") in ("no_match", "unsupported", "dimensions"):
+        public_pixels = {"state": pixels["state"], "matches": []}
+    elif pixels.get("state") in ("detected", "partial"):
+        key = "matches" if pixels["state"] == "detected" else "candidates"
+        names = [name for name in PIXEL_PATTERNS if name in entries(pixels.get(key))]
+        if names:
+            public_pixels = {"state": pixels["state"], key: names}
     candidates = set()
     metadata = analysis.get("metadata", {})
     for field, value in metadata.items():
@@ -56,6 +66,8 @@ def snapshot(analysis):
     active = mapping(mapping(manifest.get("manifests")).get(active_id)) if isinstance(active_id, str) else {}
     for assertion in entries(active.get("assertions")):
         assertion = mapping(assertion)
+        if method := declared_watermark(assertion):
+            evidence.add("C2PA · " + method)
         label = assertion.get("label")
         if not isinstance(label, str):
             continue
@@ -76,6 +88,7 @@ def snapshot(analysis):
         "APP1 XMP", "APP1 Extended XMP", "APP1 EXIF", "APP11 JUMBF fragment", "APP2 MPF", "APP2 ISO 21496-1"})
     containers = [f"{name} ×{n}" for name, n in sorted(containers.items())]
     return dict(format=fmt if fmt in FORMATS else "?", evidence=sorted(evidence), containers=containers,
+                pixel_watermarks=public_pixels,
                 candidates=sorted(candidates)[:24], manifest=bool(manifest), sidecar=bool(refs.get("sidecars")),
                 pointer=bool(refs.get("xmp")), incomplete=bool(analysis.get("error") or
                 analysis.get("validation_error") or analysis.get("warnings")))
@@ -110,6 +123,8 @@ def feedback_text(record, lang, platform="", extra=False):
         lines.append(t("Inspection unavailable or incomplete.", "Untersuchung fehlt oder ist unvollständig."))
     for title, item in sections:
         lines += ["", title + " · " + item["format"]]
+        if pixels := item.get("pixel_watermarks"):
+            lines.append(pixel_summary(pixels, t))
         for label, present in [("C2PA", item["manifest"]), ("C2PA sidecar", item["sidecar"]),
                                ("XMP provenance link", item["pointer"])]:
             if present:

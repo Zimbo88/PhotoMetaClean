@@ -16,6 +16,7 @@ from photometaclean.core.options import edit_options, has_generated_label
 from photometaclean.core.review import FIELDS, destination_path
 from photometaclean.metadata.classification import source_needs_review
 from photometaclean.metadata.findings import explain
+from photometaclean.metadata.watermarks import pixel_summary
 from photometaclean.metadata.editing import LABELS
 from photometaclean.metadata.generators import has_generator_record
 from photometaclean.formats.recipes import RECIPE_FIELDS
@@ -184,6 +185,11 @@ class Window(W.QMainWindow):
         self.controls.append(self.start_button)
         self.edit_button = button(row, "Edit images…", "Bilder bearbeiten…", self.edit_images)
         self.controls.append(self.edit_button)
+        self.watermarks = W.QCheckBox(self.t("Check pixels for watermarks", "Bildpunkte auf Wasserzeichen prüfen"))
+        self.watermarks.setToolTip(self.t("Check the primary RGB image for Stable Diffusion v1 and XL.",
+                                         "Prüft das RGB-Hauptbild auf Stable Diffusion v1 und XL."))
+        row.addWidget(self.watermarks)
+        self.controls.append(self.watermarks)
         modes = W.QVBoxLayout()
         self.full_folder = W.QRadioButton(self.t("Complete customer folder", "Sorglos · kompletter Kundenordner"))
         self.only_changed = W.QRadioButton(self.t("Only changed files", "Nur geänderte Dateien"))
@@ -354,6 +360,7 @@ class Window(W.QMainWindow):
                                                                            ("Preview changes…", "Vorschau anzeigen…"))
         self.start_button.setText(self.t(*label))
         self.edit_button.setVisible(self.mode.currentData() == "analyze")
+        self.watermarks.setVisible(self.mode.currentData() == "analyze")
         self.review_rows.clear()
         self.selection_changed()
 
@@ -373,8 +380,8 @@ class Window(W.QMainWindow):
         layout.addWidget(W.QLabel(f"<h2>PhotoMetaClean {__version__}</h2>"))
         for text in (self.t("Inspect photo metadata locally and save verified, edited copies.",
                             "Bildmetadaten lokal untersuchen und geprüfte Kopien speichern."),
-                     self.t("The app checks known metadata entries. Watermarks in the pixels are outside this check. A platform can still label the photo as AI.",
-                            "Die App prüft bekannte Metadateneinträge. Wasserzeichen in den Bildpunkten erfasst sie dabei nicht. Eine Plattform kann das Foto weiterhin als KI kennzeichnen."),
+                     self.t("Analysis can also check pixels for Stable Diffusion v1 and XL watermarks. Platforms use additional signals.",
+                            "Die Analyse kann Bildpunkte auch auf Wasserzeichen von Stable Diffusion v1 und XL prüfen. Plattformen nutzen weitere Hinweise."),
                      self.t("Free for private and commercial use. The license prohibits selling the software.",
                             "Kostenlos für private und gewerbliche Nutzung. Die Lizenz untersagt den Verkauf der Software."),
                      "© 2026 Mathias Zimmermann"):
@@ -726,7 +733,8 @@ class Window(W.QMainWindow):
         self.started = time.monotonic()
         self.job = Batch(task, self.inputs.copy(), self.recursive.isChecked(), logs.work if logs else self.output,
                          self.workers(), changes, evidence, approved, candidates,
-                         mirror=task == "patch" and not self.only_changed.isChecked(), exclude=exclude, logs=logs)
+                         mirror=task == "patch" and not self.only_changed.isChecked(), exclude=exclude, logs=logs,
+                         watermarks=task == "analyze" and self.watermarks.isChecked())
         self.job.total.connect(lambda n: self.counts.update(found=n))
         self.job.current.connect(self.show_current)
         self.job.result.connect(self.add_row)
@@ -849,9 +857,10 @@ class Window(W.QMainWindow):
         error = rec.get("error") or d.get("error")
         analysis = d.get("analysis", d)
         refs = analysis.get("provenance_references") or {}
+        pixels = analysis.get("pixel_watermarks", {})
         flagged = bool(analysis.get("error") or analysis.get("validation_error") or analysis.get("editing_signals") or analysis.get("warnings") or analysis.get("manifest") or refs.get("sidecars") or refs.get("xmp")
                        or any(d.get("differences",{}).values()) or source_needs_review(analysis.get("classification", {}))
-                       or task == "review" and not error)
+                       or pixels.get("state") in {"detected", "partial"} or task == "review" and not error)
         c = self.counts
         c["done"] += 1
         c["size"] += rec.get("size",0)
@@ -876,6 +885,8 @@ class Window(W.QMainWindow):
                   "apply":self.t("Apply","Anwenden"),"compare":self.t("Compare","Vergleichen")}[task]
         status = self.t("Skipped","Übersprungen") if skipped else self.t("Error","Fehler") if error else self.t("OK","OK")
         if task == "analyze":
+            if pixels:
+                status = pixel_summary(pixels, self.t)
             fields, reason = edit_options(rec["path"], d or rec)
             self.candidates[n] = (Path(rec["path"]), Path(rec["relative"]), fields, reason, d.get("sha256"))
             if FIELDS[-1] in fields and has_generated_label(d):

@@ -42,7 +42,7 @@ class Batch(QThread):
     failed = Signal(str)
 
     def __init__(self, task, inputs, recursive, output, workers, changes=None,
-                 evidence="", approved=None, candidates=None, mirror=False, exclude=None, logs=None):
+                 evidence="", approved=None, candidates=None, mirror=False, exclude=None, logs=None, watermarks=False):
         super().__init__()
         self.task, self.inputs, self.recursive = task, inputs, recursive
         self.output, self.workers = output, workers
@@ -52,6 +52,7 @@ class Batch(QThread):
         self.approved = approved or {}
         self.candidates = candidates
         self.mirror = mirror
+        self.watermarks = watermarks
         self.stop = Event()
 
     def process(self, path, relative):
@@ -120,7 +121,7 @@ class Batch(QThread):
                     path, rel = item
                     self.current.emit(str(path))
                     if self.task == "analyze":
-                        return pool.submit(analyze_one, path)
+                        return pool.submit(analyze_one, path, self.watermarks)
                     return pool.submit(self.process, path, rel)
 
                 def large(item):

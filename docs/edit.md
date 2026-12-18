@@ -87,4 +87,4 @@ Größenlimits gelten pro Datei. Bei Animationen gelten zusätzlich höchstens 5
 
 The size limits apply per file. Animated formats allow up to 512 frames and 512 million decoded pixels in total. Within a batch, files of 64 MiB or more run individually. Choose one worker on machines with limited memory. Allow disk space for both the source and the verified copy.
 
-Die Anwendung liest Dateiangaben lokal. Selbstangaben auf Plattformen, deren interne Erkennungsmodelle und anbieterspezifische unsichtbare Wasserzeichen liegen außerhalb ihres Prüfbereichs. / The app reads local file evidence. Platform disclosures, internal detection models and vendor-specific invisible watermarks are outside its scope. [Plattformbericht / Platform findings](../research/14_PLATTFORMKENNZEICHNUNG.md)
+Die Analyse prüft auf Wunsch zwei Pixelwasserzeichen. Plattformen können zusätzliche Signale auswerten. / Analysis can check for two pixel watermarks. Platforms may use additional signals. [Wasserzeichen / Watermarks](marker.md) [Plattformbericht / Platform findings](../research/14_PLATTFORMKENNZEICHNUNG.md)

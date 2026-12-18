@@ -99,6 +99,17 @@ def check_cli(binary, work):
     if analysis["resolution"] != [13, 7] or not analysis["frames"][0]["pixels"]:
         raise ValueError("Frozen CLI failed the synthetic JPEG analysis")
 
+    # A synthetic RGB pattern exercises the bundled pixel decoder on every native build.
+    bits = f"{0xb3ec907bb19e:048b}"
+    cells = Image.new("RGB", (48, 32))
+    cells.putdata([(120, 120, 143 if bit == "1" else 120) for bit in bits * 32])
+    marked = work / "synthetic watermark.png"
+    cells.resize((384, 256), Image.Resampling.NEAREST).save(marked)
+    result = subprocess.run([binary, "analyze", marked, "--watermarks", "--workers", "1"],
+                            check=True, capture_output=True, timeout=120)
+    if json.loads(result.stdout)["analysis"]["pixel_watermarks"]["matches"] != ["Stable Diffusion XL"]:
+        raise ValueError("Frozen CLI failed the synthetic pixel watermark check")
+
     out = work / "verified copies"
     result = subprocess.run([binary, "edit", sample, "--changes", '{"JPEG:Comment":null}',
                              "--apply", "--output", out], check=True, capture_output=True, timeout=120)
