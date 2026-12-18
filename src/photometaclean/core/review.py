@@ -63,7 +63,7 @@ def check_saved_copy(path, expected_digest):
     from .batch import analyze_one
 
     from photometaclean.metadata.feedback import snapshot
-    from photometaclean.metadata.classification import source_term
+    from photometaclean.metadata.classification import source_needs_review
 
     analysis = analyze_one(path)
     digest = analysis.get("sha256")
@@ -75,8 +75,7 @@ def check_saved_copy(path, expected_digest):
     issue = analysis.get("error") or analysis.get("validation_error") or analysis.get("warnings")
     if digest != expected_digest:
         issue = "SHA-256 mismatch"
-    source_hints = any(source_term(d["value"], allow_short=True) not in {
-        "digitalCapture", "computationalCapture", "minorHumanEdits", "humanEdits"} for d in source_types)
+    source_hints = source_needs_review(analysis.get("classification", {}))
     tool_hints = any(s["state"] != "off" and s["operation"] not in {"masks", "depth", "lens_blur", "retouch"}
                      for s in signals)
     if issue:

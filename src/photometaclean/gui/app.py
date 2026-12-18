@@ -14,6 +14,7 @@ from photometaclean.core.edit import IPTC_DIGEST_WARNING
 from photometaclean.core.publish import publish_new
 from photometaclean.core.options import edit_options, has_generated_label
 from photometaclean.core.review import FIELDS, destination_path
+from photometaclean.metadata.classification import source_needs_review
 from photometaclean.metadata.findings import explain
 from photometaclean.metadata.editing import LABELS
 from photometaclean.metadata.generators import has_generator_record
@@ -35,7 +36,7 @@ FIELD_LABELS = dict([
     ('XMP-exif:GPSLongitude', ('Longitude in XMP', 'Längengrad im XMP')),
     ('XMP-aux:SerialNumber', ('Camera serial number in XMP', 'Kamera-Seriennummer im XMP')),
     ('XMP-aux:LensSerialNumber', ('Lens serial number in XMP', 'Objektiv-Seriennummer im XMP')),
-    ('XMP-iptcExt:DigitalSourceType', ('Wrong label about how the picture was made', 'Falsche Angabe zur Bildherkunft')),
+    ('XMP-iptcExt:DigitalSourceType', ('Declared image source', 'Angabe zur Bildherkunft')),
 ])
 
 
@@ -849,7 +850,7 @@ class Window(W.QMainWindow):
         analysis = d.get("analysis", d)
         refs = analysis.get("provenance_references") or {}
         flagged = bool(analysis.get("error") or analysis.get("validation_error") or analysis.get("editing_signals") or analysis.get("warnings") or analysis.get("manifest") or refs.get("sidecars") or refs.get("xmp")
-                       or any(d.get("differences",{}).values()) or analysis.get("classification",{}).get("declarations")
+                       or any(d.get("differences",{}).values()) or source_needs_review(analysis.get("classification", {}))
                        or task == "review" and not error)
         c = self.counts
         c["done"] += 1

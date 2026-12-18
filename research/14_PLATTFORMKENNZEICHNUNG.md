@@ -1,8 +1,14 @@
 # KI-Kennzeichnung auf sozialen Plattformen / AI labels on social platforms
 
-Stand / reviewed 2026-11-26. Untersucht wurden öffentliche Plattformdokumentationen, eine Fallstudie des Plattformbetreibers und zwei Erfahrungsberichte aus erster Hand. Die Recherche umfasste keine eigenen Uploads. / Sources include platform documentation, a platform operator’s case study and two firsthand reports. This review involved no test uploads.
+Stand / reviewed 2026-12-18. Die Recherche beruht auf öffentlichen Quellen und Erfahrungsberichten. Eigene Plattform-Uploads standen aus. / This review used public documentation and firsthand accounts. No platform uploads were performed.
 
 ## Deutsch
+
+### Was sich im Dezember 2026 geändert hat
+
+- **Adobe, 16. Dezember.** In Lightroom Classic 16.1 lassen sich generative Werkzeuge unter *Voreinstellungen → Allgemein* ausschalten. Das betrifft „Generatives Entfernen“ und das Entfernen von Personen. Photoshop 28.1 und Lightroom 10.1 bieten ebenfalls einen Schalter. In früheren Bearbeitungen gespeicherte Herkunftsangaben bleiben erhalten. Adobe beschreibt die automatische Einbettung von C2PA bei generativen Werkzeugen. Die Ankündigung nennt kein neues JPEG-Feld. [Adobe-Ankündigung](https://blog.adobe.com/en/publish/2026/12/16/expanding-choice-control-transparency-over-generative-ai-across-creative-cloud) · [Lightroom-Classic-Hilfe](https://helpx.adobe.com/lightroom-classic/desktop/process-and-develop-photos/turn-generative-ai-features-on-or-off.html)
+- **Google, 10. Dezember.** Der SynthID Detector für hochgeladene Bilder prüft sowohl unsichtbare Wasserzeichen als auch C2PA-Herkunftsnachweise. Ein lokaler Metadatenbericht kann deshalb bei einem Bild ohne C2PA nur Auskunft über die untersuchten Dateiangaben geben. [Google zum SynthID Detector](https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/)
+- **Instagram und Facebook, 2. Dezember.** Meta kann realistisch wirkende KI-generierte Beiträge ohne Kennzeichnung von Empfehlungen ausschließen. Betroffene können nach einer Benachrichtigung eine Überprüfung beantragen. Meta nennt in der Mitteilung keine Liste auslösender Dateifelder. [Meta zur Änderung](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/)
 
 ### Was bei einem Lightroom-Foto passieren kann
 
@@ -26,6 +32,12 @@ Bei „Generativem Entfernen“ kann Adobe beim JPEG-Export signierte Content Cr
 Für einen kontrollierten Vergleich eignen sich Exporte desselben freigegebenen Kamera-Testfotos ohne Bearbeitung, mit manuellem Klonen, KI-Entrauschen und generativem Entfernen. Ein getrenntes, vollständig generiertes Testbild dient als Positivkontrolle. Für jede Variante lassen sich Exportversion, SHA-256 der hochzuladenden Datei, Fundstelle der Deklaration und Signaturstatus festhalten. Bei einem gesondert freigegebenen Plattformtest gehören auch Datum, Uploadweg, Selbstangabe, Wortlaut und Position des Hinweises ins Protokoll. Ein Unterschied zwischen zwei Werkzeugen allein isoliert noch kein einzelnes Metadatenfeld als Ursache.
 
 ## English
+
+### What changed in December 2026
+
+- **Adobe, December 16.** Lightroom Classic 16.1 adds a switch under *Preferences → General* for Generative Remove and People removal. Photoshop 28.1 and Lightroom 10.1 also offer generative tool controls. Existing edits keep their provenance information. Adobe describes automatic C2PA embedding for generative tools and names no new JPEG field in this announcement. [Adobe announcement](https://blog.adobe.com/en/publish/2026/12/16/expanding-choice-control-transparency-over-generative-ai-across-creative-cloud) · [Lightroom Classic help](https://helpx.adobe.com/lightroom-classic/desktop/process-and-develop-photos/turn-generative-ai-features-on-or-off.html)
+- **Google, December 10.** SynthID Detector checks uploaded images for invisible watermarks and C2PA credentials. A local metadata inspection alone cannot establish whether an image carries a pixel watermark. [Google on SynthID Detector](https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/)
+- **Instagram and Facebook, December 2.** Meta can exclude unlabeled, realistic AI-generated posts from recommendations. Creators who receive a notice can request a review. The announcement gives no list of metadata fields that trigger this decision. [Meta policy update](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/)
 
 ### What the platforms disclose
 

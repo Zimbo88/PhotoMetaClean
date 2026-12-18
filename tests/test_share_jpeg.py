@@ -70,6 +70,20 @@ def test_nongenerative_camera_credentials_and_source_are_preserved(tmp_path):
     assert result.get("copy_only") and p.read_bytes()==dest.read_bytes()
 
 
+def test_noise_reduction_source_kept_when_another_record_is_removed(tmp_path):
+    enhanced = b"http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicallyEnhanced"
+    packet = (HEAD + b'xmlns:i="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" '
+              b'i:DigitalSourceType="' + enhanced + b'" i:AIPromptInformation="test">' + TAIL)
+    raw = jpeg((15, 11), "blue")
+    original = raw[:2] + segment(0xe1, XMP + packet) + raw[2:]
+    source, dest = tmp_path / "photo.jpg", tmp_path / "export.jpg"
+    source.write_bytes(original)
+    result = patch_file(source, dest, {EXPORT}, True, camera_confirmation="own photo")
+    assert result["postcheck"]["state"] == "clear"
+    assert enhanced in dest.read_bytes() and b"AIPromptInformation" not in dest.read_bytes()
+    assert source.read_bytes() == original
+
+
 def test_generator_in_simple_exif_software_and_user_comment(tmp_path):
     exif = Image.Exif()
     exif[305] = "ComfyUI"

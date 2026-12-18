@@ -21,6 +21,20 @@ class Codestream:
     fixed_layout: bool = False
 
 
+_SCAN_END = re.compile(rb"\xff[^\xff\x00\xd0-\xd7]")
+
+
+def scan_end(data: bytes, offset: int) -> int:
+    """Return the first fill or marker byte after a JPEG entropy-coded segment."""
+    marker = _SCAN_END.search(data, offset)
+    if marker is None:
+        raise ValueError("Unterminated JPEG scan")
+    end = marker.start()
+    while end > offset and data[end - 1] == 0xff:
+        end -= 1
+    return end
+
+
 def _codestream(data, offset):
     if not data.startswith(b"\xff\xd8", offset):
         raise ValueError("Expected a JPEG SOI marker")
@@ -60,18 +74,10 @@ def _codestream(data, offset):
             if not frame:
                 raise ValueError("Missing JPEG frame")
             scans += 1
-            for match in _entropy_markers.finditer(data, pos):
-                code = match[1][0]
-                if code and not 0xd0 <= code <= 0xd7:
-                    break
-            else:
-                raise ValueError("Truncated JPEG scan")
-            result.append(Segment(0, pos, pos, match.start()))
-            pos = match.start()
+            end = scan_end(data, pos)
+            result.append(Segment(0, pos, pos, end))
+            pos = end
     raise ValueError("Missing JPEG EOI")
-
-
-_entropy_markers = re.compile(rb"\xff+([^\xff])")
 
 
 MPF = b"MPF\0"

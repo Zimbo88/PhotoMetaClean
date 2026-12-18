@@ -15,8 +15,7 @@ from photometaclean.metadata.generators import generator_signal
 EXPORT = "JPEG:AIRecords"
 XMP = b"http://ns.adobe.com/xap/1.0/\0"
 EXT = b"http://ns.adobe.com/xmp/extension/\0"
-AI_TYPES = {"trainedAlgorithmicMedia", "compositeWithTrainedAlgorithmicMedia", "compositeSynthetic",
-            "algorithmicallyEnhanced"}
+AI_TYPES = {"trainedAlgorithmicMedia", "compositeWithTrainedAlgorithmicMedia", "compositeSynthetic"}
 LIMIT = 8 * 1024**2
 
 

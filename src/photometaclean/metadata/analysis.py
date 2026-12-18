@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from pi_heif import HeifImagePlugin  # registers the HEIC/HEIF decoder
+from photometaclean.formats.jpeg import scan_end
 from photometaclean.formats.limits import MAX_BYTES as MAX_INPUT, MAX_PIXELS, MAX_FRAME_PIXELS
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -146,11 +147,9 @@ def jpeg_blocks(data):
             record(kind,start,end)
             pos = end
             if marker == 0xda:
-                match = re.compile(b'\xff+(?![\xff\x00\xd0-\xd7])').search(data,pos)
-                if match is None:
-                    raise ValueError("Unterminated JPEG scan")
-                record("scan",pos,match.start())
-                pos = match.start()
+                end = scan_end(data, pos)
+                record("scan", pos, end)
+                pos = end
     if pos < len(data):
         record("trailing bytes",pos,len(data))
     return blocks
@@ -174,7 +173,7 @@ def analyze(path: Path) -> dict:
     if data.startswith(b'\xff\xd8'):
         result["blocks"] = jpeg_blocks(data)
     try:
-        with Image.open(path) as im:
+        with Image.open(io.BytesIO(data) if result["blocks"] else path) as im:
             result.update(format=im.format, resolution=list(im.size))
             count = getattr(im, "n_frames", 1)
             if count > 512:
@@ -203,6 +202,16 @@ def analyze(path: Path) -> dict:
         raise ValueError("Codestream count exceeds analysis limit")
     stream_pixels = 0
     for start, end in zip(starts, ends, strict=True):
+        # A standalone JPEG frame was decoded from precisely these bytes above.
+        if (start == 0 and end == len(data) and result["format"] == "JPEG"
+                and len(result["frames"]) == 1):
+            decoded = result["frames"][0]
+            width, height = decoded["size"]
+            if width * height > MAX_STREAM_PIXELS:
+                raise ValueError("Decoded codestream pixel count exceeds analysis limit")
+            result["codestreams"].append(dict(offset=start, size=end, resolution=[width, height],
+                                              mode=decoded["mode"], pixels=decoded["pixels"]))
+            continue
         with Image.open(io.BytesIO(data[start:end])) as frame:
             stream_pixels += frame.width * frame.height
             if frame.width * frame.height > MAX_PIXELS or stream_pixels > MAX_STREAM_PIXELS:

@@ -339,7 +339,7 @@ def test_one_click_respects_photo_approval(window, tmp_path, monkeypatch):
     ("trainedAlgorithmicMedia", False, False),
     ("compositeWithTrainedAlgorithmicMedia", True, True),
     ("digitalCapture", True, False),
-    ("algorithmicallyEnhanced", True, True),
+    ("algorithmicallyEnhanced", True, False),
 ])
 def test_first_click_cleans_selected_jpeg_source_types(window, tmp_path, term, enabled, corrected):
     from photometaclean.core.edit import XMP
@@ -368,6 +368,8 @@ def test_first_click_cleans_selected_jpeg_source_types(window, tmp_path, term, e
     assert (copy != original) == corrected
     assert b"test-device" in copy and b"secret" in copy and photo.read_bytes() == original
     assert (term.encode() not in copy) == corrected
+    if term == "algorithmicallyEnhanced":
+        assert window.counts["flagged"] == 0
     if corrected:
         assert window.read_row(0)["data"]["audit"]["evidence"]
         assert window.table.item(0, 6).text() != "Patch"

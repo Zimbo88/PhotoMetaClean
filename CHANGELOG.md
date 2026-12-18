@@ -1,5 +1,12 @@
 # Changelog / Änderungsprotokoll
 
+## In Entwicklung / Unreleased
+
+- Beim automatischen Patchen bleibt die IPTC-Angabe für algorithmische Verbesserungen erhalten. Sie kann gewöhnliches Schärfen oder Entrauschen beschreiben. Die Analyse zeigt sie weiterhin an.
+- Der Ordnerexport liest die komprimierten JPEG-Bilddaten schneller und dekodiert einfache JPEGs bei der Analyse nur einmal. Jeder zusätzliche Bildstrom, etwa eine HDR-Gain-Map, wird einzeln geprüft.
+- Automatic patching keeps the IPTC declaration for algorithmic enhancement, which can describe ordinary sharpening or noise reduction. It remains visible in the analysis.
+- Folder export scans compressed JPEG data faster. Analysis decodes a standalone JPEG once and still checks each additional image stream, including HDR gain maps, separately.
+
 ## 0.9.2 · 2026-11-26
 
 - Vor einem vollständigen Kundenexport prüft die App den freien Speicherplatz. Geht der Platz während des Kopierens aus oder kann die Oberfläche ein Ergebnis nicht speichern, endet der Export kontrolliert. Bereits kopierte Dateien findest du im privaten Protokollordner.

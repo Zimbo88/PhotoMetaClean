@@ -1,8 +1,10 @@
 # Woran erkennt PhotoMetaClean KI-Hinweise?
 
-[English](#how-does-photometaclean-recognize-ai-indicators) · Stand 26. November 2026
+[English](#how-does-photometaclean-recognize-ai-indicators) · Stand 18. Dezember 2026
 
 Die App liest die Angaben im Bild. Ein einzelner Arbeitsschritt kann generativ sein, auch wenn die Szene mit einer Kamera aufgenommen wurde. Deshalb schaut die App nach, **welches Feld** die Angabe enthält und **ob sie das ganze Bild oder eine einzelne Bearbeitung beschreibt**.
+
+Bei einem Nachtfoto kann `algorithmicallyEnhanced` zum Beispiel bedeuten, dass das Bild geschärft oder entrauscht wurde. Die App zeigt diese Angabe an und behält sie beim automatischen Patchen. Ob dafür KI zum Einsatz kam, lässt das Feld offen. [Definition der IPTC](https://cv.iptc.org/newscodes/digitalsourcetype/algorithmicallyEnhanced)
 
 | Fund | Was die App prüft | Was beim Patchen passiert |
 |---|---|---|
@@ -25,7 +27,9 @@ Ein unauffälliger Befund bedeutet, dass die App in diesem Bild keine der geprü
 
 ## How does PhotoMetaClean recognize AI indicators?
 
-Reviewed November 26, 2026. A camera photograph can contain a generative edit. The app looks at the specific metadata field and whether it describes the whole image or just one action.
+Reviewed December 18, 2026. A camera photograph can contain a generative edit. The app looks at the specific metadata field and whether it describes the whole image or just one action.
+
+For a night photograph, `algorithmicallyEnhanced` can mean sharpening or noise reduction. PhotoMetaClean shows this declaration and keeps it during automatic patching. The field leaves open whether the tool used AI. [IPTC definition](https://cv.iptc.org/newscodes/digitalsourcetype/algorithmicallyEnhanced)
 
 | Finding | What the app looks for and can change |
 |---|---|

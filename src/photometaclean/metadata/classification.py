@@ -26,6 +26,16 @@ def source_term(value, *, allow_short=False):
     return match[1] if match else ""
 
 
+def source_needs_review(classification):
+    """Keep unknown and conflicting sources visible alongside generative declarations."""
+    routine = {"digitalCapture", "computationalCapture", "humanEdits", "minorHumanEdits",
+               "algorithmicallyEnhanced"}
+    return bool(classification.get("review_multiple_declarations")) or any(
+        source_term(entry["value"], allow_short=bool(MAIN_SOURCE_FIELD.fullmatch(entry["field"]))) not in routine
+        for entry in classification.get("declarations", ())
+    )
+
+
 def interpret(metadata, manifest=None):
     metadata = dict(metadata)
     if manifest:
